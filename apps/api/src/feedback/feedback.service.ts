@@ -1,8 +1,9 @@
 import { BadGatewayException, Inject, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { FEEDBACK_EXTRACTOR, FeedbackExtractor } from './extractor';
+import { FEEDBACK_EXTRACTOR, type FeedbackExtractor } from './extractor';
 import { FeedbackStore } from './feedback.store';
 import { FeedbackContentSchema, FeedbackRecord, FeedbackRecordSchema } from './feedback.contract';
+
 
 const MAX_ATTEMPTS = 2; // first try + one retry
 
