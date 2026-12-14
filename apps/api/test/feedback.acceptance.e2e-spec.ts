@@ -82,4 +82,24 @@ describe('Feedback intake acceptance', () => {
     }
     expect(extract).not.toHaveBeenCalled(); // the AI was never called
   });
+
+    it('H1 Model is unreachable', async () => {
+    const extract = jest.fn(async () => {
+      throw new Error('network down');
+    });
+    const mod = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(FEEDBACK_EXTRACTOR)
+      .useValue({ extract })
+      .compile();
+    const app: INestApplication = mod.createNestApplication();
+    await app.init();
+
+    const res = await request(app.getHttpServer())
+      .post('/feedback')
+      .send({ text: 'Anything' })
+      .expect(502);
+    expect(res.body.code).toBe('MODEL_UNAVAILABLE');
+    const list = await request(app.getHttpServer()).get('/feedback').expect(200);
+    expect(list.body).toHaveLength(0);
+  });
 });

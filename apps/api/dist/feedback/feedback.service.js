@@ -16,6 +16,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.FeedbackService = void 0;
 const common_1 = require("@nestjs/common");
 const crypto_1 = require("crypto");
+const zod_1 = require("zod");
 const extractor_1 = require("./extractor");
 const feedback_store_1 = require("./feedback.store");
 const feedback_contract_1 = require("./feedback.contract");
@@ -31,7 +32,17 @@ let FeedbackService = FeedbackService_1 = class FeedbackService {
     async submit(text) {
         let issues;
         for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-            const raw = await this.extractor.extract(text, issues);
+            let raw;
+            try {
+                raw = await this.extractor.extract(text, issues);
+            }
+            catch (err) {
+                this.log.error(`Model call failed: ${err instanceof Error ? err.message : 'unknown'}`);
+                throw new common_1.BadGatewayException({
+                    code: 'MODEL_UNAVAILABLE',
+                    message: 'The AI model could not be reached. Please try again later.',
+                });
+            }
             const parsed = feedback_contract_1.FeedbackContentSchema.safeParse(raw);
             if (parsed.success) {
                 const record = feedback_contract_1.FeedbackRecordSchema.parse({
@@ -44,7 +55,7 @@ let FeedbackService = FeedbackService_1 = class FeedbackService {
                 return this.store.save(record);
             }
             issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
-            this.log.warn(`Invalid model output (attempt ${attempt}): ${issues}`);
+            this.log.warn(`Invalid model output (attempt ${attempt}): ${issues.slice(0, 300)}`);
         }
         throw new common_1.BadGatewayException({
             code: 'MODEL_OUTPUT_INVALID',
@@ -52,7 +63,7 @@ let FeedbackService = FeedbackService_1 = class FeedbackService {
         });
     }
     list() {
-        return this.store.list();
+        return zod_1.z.array(feedback_contract_1.FeedbackRecordSchema).parse(this.store.list());
     }
     get(id) {
         return this.store.get(id);

@@ -5,36 +5,36 @@ export declare class FeedbackController {
     submit(body: {
         text: string;
     }): Promise<{
+        id: string;
+        text: string;
         category: "bug" | "feature_request" | "praise" | "other";
-        sentiment: "positive" | "neutral" | "negative";
-        severity: "low" | "medium" | "high";
+        sentiment: "negative" | "positive" | "neutral";
+        severity: "high" | "low" | "medium";
         summary: string;
         suggestedAction: string;
         status: "new" | "triaged" | "resolved";
-        id: string;
         submittedAt: string;
-        text: string;
     }>;
     list(): {
+        id: string;
+        text: string;
         category: "bug" | "feature_request" | "praise" | "other";
-        sentiment: "positive" | "neutral" | "negative";
-        severity: "low" | "medium" | "high";
+        sentiment: "negative" | "positive" | "neutral";
+        severity: "high" | "low" | "medium";
         summary: string;
         suggestedAction: string;
         status: "new" | "triaged" | "resolved";
-        id: string;
         submittedAt: string;
-        text: string;
     }[];
     get(id: string): {
+        id: string;
+        text: string;
         category: "bug" | "feature_request" | "praise" | "other";
-        sentiment: "positive" | "neutral" | "negative";
-        severity: "low" | "medium" | "high";
+        sentiment: "negative" | "positive" | "neutral";
+        severity: "high" | "low" | "medium";
         summary: string;
         suggestedAction: string;
         status: "new" | "triaged" | "resolved";
-        id: string;
         submittedAt: string;
-        text: string;
     };
 }

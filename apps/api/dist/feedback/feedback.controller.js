@@ -14,9 +14,11 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.FeedbackController = void 0;
 const common_1 = require("@nestjs/common");
+const zod_1 = require("zod");
 const feedback_service_1 = require("./feedback.service");
 const feedback_contract_1 = require("./feedback.contract");
 const zod_validation_pipe_1 = require("./zod-validation.pipe");
+const IdSchema = zod_1.z.string().regex(/^fb_[0-9a-f-]{36}$/);
 let FeedbackController = class FeedbackController {
     svc;
     constructor(svc) {
@@ -51,7 +53,7 @@ __decorate([
 ], FeedbackController.prototype, "list", null);
 __decorate([
     (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id')),
+    __param(0, (0, common_1.Param)('id', new zod_validation_pipe_1.ZodValidationPipe(IdSchema))),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)

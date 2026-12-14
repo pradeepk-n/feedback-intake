@@ -30,7 +30,7 @@ function parseJson(s: string): unknown {
 }
 
 export class AnthropicExtractor implements FeedbackExtractor {
-  private client = new Anthropic(); // reads ANTHROPIC_API_KEY automatically
+  private client = new Anthropic({ timeout: 15_000, maxRetries: 1 }); // reads ANTHROPIC_API_KEY automatically
 
   async extract(text: string, previousIssues?: string) {
     // On a retry, tell the model what was wrong with its last answer.

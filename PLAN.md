@@ -54,6 +54,12 @@ Feature: Feedback intake
     When a user submits it
     Then the response is 400 with code "VALIDATION_FAILED"
     And the AI model is never called
+
+    Scenario: H1 Model is unreachable
+    Given the AI model call throws a network error
+    When a user submits feedback text
+    Then the response is 502 with code "MODEL_UNAVAILABLE"
+    And no record is stored
 ```
 
 ## Test-first note

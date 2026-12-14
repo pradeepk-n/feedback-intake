@@ -24,7 +24,7 @@ function parseJson(s) {
     }
 }
 class AnthropicExtractor {
-    client = new sdk_1.default();
+    client = new sdk_1.default({ timeout: 15_000, maxRetries: 1 });
     async extract(text, previousIssues) {
         const retryNote = previousIssues
             ? `\nYour previous answer was invalid: ${previousIssues}. Fix it.`

@@ -1,9 +1,9 @@
 import { BadGatewayException, Inject, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
+import { z } from 'zod';
 import { FEEDBACK_EXTRACTOR, type FeedbackExtractor } from './extractor';
 import { FeedbackStore } from './feedback.store';
 import { FeedbackContentSchema, FeedbackRecord, FeedbackRecordSchema } from './feedback.contract';
-
 
 const MAX_ATTEMPTS = 2; // first try + one retry
 
@@ -20,7 +20,18 @@ export class FeedbackService {
     let issues: string | undefined;
 
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      const raw = await this.extractor.extract(text, issues);
+      let raw: unknown;
+      try {
+        raw = await this.extractor.extract(text, issues);
+      } catch (err) {
+        // Network failure, timeout, rate limit, bad API key...
+        this.log.error(`Model call failed: ${err instanceof Error ? err.message : 'unknown'}`);
+        throw new BadGatewayException({
+          code: 'MODEL_UNAVAILABLE',
+          message: 'The AI model could not be reached. Please try again later.',
+        });
+      }
+
       const parsed = FeedbackContentSchema.safeParse(raw);
 
       if (parsed.success) {
@@ -36,7 +47,8 @@ export class FeedbackService {
       }
 
       issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
-      this.log.warn(`Invalid model output (attempt ${attempt}): ${issues}`);
+      // Log a truncated summary of the problem, never the raw model output.
+      this.log.warn(`Invalid model output (attempt ${attempt}): ${issues.slice(0, 300)}`);
     }
 
     // Fail closed: never store or return unvalidated model output.
@@ -46,8 +58,9 @@ export class FeedbackService {
     });
   }
 
-  list() {
-    return this.store.list();
+  list(): FeedbackRecord[] {
+    // Output boundary: re-check everything leaving the service.
+    return z.array(FeedbackRecordSchema).parse(this.store.list());
   }
 
   get(id: string) {

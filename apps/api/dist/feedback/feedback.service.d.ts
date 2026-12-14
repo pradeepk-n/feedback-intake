@@ -7,26 +7,16 @@ export declare class FeedbackService {
     private log;
     constructor(extractor: FeedbackExtractor, store: FeedbackStore);
     submit(text: string): Promise<FeedbackRecord>;
-    list(): {
-        category: "bug" | "feature_request" | "praise" | "other";
-        sentiment: "positive" | "neutral" | "negative";
-        severity: "low" | "medium" | "high";
-        summary: string;
-        suggestedAction: string;
-        status: "new" | "triaged" | "resolved";
-        id: string;
-        submittedAt: string;
-        text: string;
-    }[];
+    list(): FeedbackRecord[];
     get(id: string): {
+        id: string;
+        text: string;
         category: "bug" | "feature_request" | "praise" | "other";
-        sentiment: "positive" | "neutral" | "negative";
-        severity: "low" | "medium" | "high";
+        sentiment: "negative" | "positive" | "neutral";
+        severity: "high" | "low" | "medium";
         summary: string;
         suggestedAction: string;
         status: "new" | "triaged" | "resolved";
-        id: string;
         submittedAt: string;
-        text: string;
     } | undefined;
 }
