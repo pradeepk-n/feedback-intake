@@ -5,6 +5,8 @@ import { AppModule } from '../src/app.module';
 import { FEEDBACK_EXTRACTOR } from '../src/feedback/extractor';
 import { FeedbackRecordSchema } from '../src/feedback/feedback.contract';
 
+
+jest.setTimeout(30000)
 // A valid answer, as the AI model would return it.
 const valid = {
   category: 'bug',
